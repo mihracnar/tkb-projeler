@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f1a16">
+<title>Koruma Restorasyon Projeleri Arşivi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0e8;
+  --bg-2:#ede5d7;
+  --paper:#fbf7ef;
+  --ink:#1f1a16;
+  --ink-2:#3d352d;
+  --muted:#8a7f6e;
+  --line:#d9cebb;
+  --accent:#a14b2c;
+  --accent-2:#7a3820;
+  --green:#3f6b3a;
+  --shadow: 0 1px 0 rgba(31,26,22,.04), 0 8px 32px -12px rgba(31,26,22,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh}
+a{color:inherit}
+.serif{font-family:"Fraunces",Georgia,serif;font-feature-settings:"ss01","ss02"}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78em}
+
+/* Header */
+header.top{
+  position:sticky;top:0;z-index:50;
+  background:rgba(245,240,232,.92);
+  backdrop-filter:saturate(160%) blur(10px);
+  -webkit-backdrop-filter:saturate(160%) blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{
+  max-width:1280px;margin:0 auto;padding:14px 18px 12px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand h1{
+  font-family:"Fraunces",Georgia,serif;font-weight:500;
+  font-size:clamp(20px,4.5vw,28px);line-height:1.05;margin:0;
+  letter-spacing:-.02em;font-style:italic;
+}
+.brand h1 em{font-style:normal;color:var(--accent)}
+.brand .count{
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;
+  color:var(--muted);white-space:nowrap;
+}
+.search-row{display:flex;gap:8px;align-items:center}
+.search{
+  flex:1;display:flex;align-items:center;gap:8px;
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.search:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(31,26,22,.06)}
+.search svg{flex-shrink:0;color:var(--muted)}
+.search input{
+  flex:1;border:none;outline:none;background:transparent;
+  font:inherit;color:var(--ink);font-size:15px;
+}
+.search input::placeholder{color:var(--muted)}
+.btn-filter{
+  border:1px solid var(--line);background:var(--paper);
+  padding:9px 12px;border-radius:10px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;font:inherit;
+  font-size:14px;color:var(--ink);position:relative;
+}
+.btn-filter:hover{border-color:var(--ink-2)}
+.btn-filter[data-active="1"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn-filter .dot{
+  position:absolute;top:-3px;right:-3px;
+  background:var(--accent);color:white;border-radius:99px;
+  font-size:10px;padding:1px 5px;line-height:1.2;font-family:"JetBrains Mono",monospace;
+  display:none;
+}
+.btn-filter[data-count]:not([data-count="0"]) .dot{display:block}
+
+/* Filter chips row */
+.chips{
+  display:flex;gap:6px;overflow-x:auto;padding:0 0 2px;
+  -ms-overflow-style:none;scrollbar-width:none;
+  margin:0 -18px;padding:0 18px 2px;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex-shrink:0;padding:5px 11px;border-radius:99px;
+  background:transparent;border:1px solid var(--line);
+  font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2);
+  transition:all .15s;white-space:nowrap;
+}
+.chip:hover{border-color:var(--ink-2)}
+.chip[data-active="1"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip.clear{color:var(--accent);border-color:transparent;padding-left:6px;padding-right:6px}
+
+/* Main */
+main{max-width:1280px;margin:0 auto;padding:14px 18px 80px}
+
+.results-bar{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin:4px 0 14px;color:var(--muted);font-size:13px;
+  font-family:"JetBrains Mono",monospace;letter-spacing:.02em;
+}
+.sort-sel{
+  background:transparent;border:none;font:inherit;color:var(--ink);
+  cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:13px;
+}
+.sort-sel:focus{outline:none}
+
+/* Grid */
+.grid{
+  display:grid;gap:12px;
+  grid-template-columns:1fr;
+}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:14px}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1280px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+/* Card */
+.card{
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:14px;padding:16px;cursor:pointer;
+  transition:transform .12s ease, border-color .15s, box-shadow .2s;
+  display:flex;flex-direction:column;gap:10px;
+  position:relative;overflow:hidden;
+}
+.card:hover{border-color:var(--ink-2);box-shadow:var(--shadow);transform:translateY(-1px)}
+.card:active{transform:translateY(0)}
+
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.tur-tag{
+  display:inline-block;font-family:"JetBrains Mono",monospace;
+  font-size:10px;letter-spacing:.06em;padding:3px 7px;border-radius:4px;
+  background:var(--bg-2);color:var(--ink-2);font-weight:500;
+}
+.tur-tag[data-tur="AVAN PROJE"]{background:#e9e0ce;color:#5c4a2e}
+.tur-tag[data-tur="CEPHE REHABİLİTASYON"]{background:#d9d8c2;color:#4d4d28}
+.tur-tag[data-tur="3R PROJELERİ"]{background:#e6cfc5;color:#7a3820}
+.tur-tag[data-tur="KENTSEL TASARIM"]{background:#c8d4c5;color:#3a5635}
+.id-tag{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted)}
+
+.card-title{
+  font-family:"Fraunces",Georgia,serif;font-weight:500;
+  font-size:19px;line-height:1.2;letter-spacing:-.01em;
+  margin:0;color:var(--ink);
+}
+.card-loc{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:5px;line-height:1.4}
+.card-loc .dot-sep{color:var(--muted);margin:0 2px}
+
+.meta-row{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;
+  padding-top:8px;border-top:1px dashed var(--line);
+  font-size:12px;
+}
+.meta-row .pill{
+  padding:2px 7px;border-radius:99px;background:var(--bg-2);color:var(--ink-2);
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.02em;
+}
+.parti-pill[data-p="CHP"]{background:#dde6ed;color:#1f3a5c}
+.parti-pill[data-p="AKP"]{background:#e0dfd2;color:#5a4a2a}
+.parti-pill[data-p="MHP"]{background:#e8d5c8;color:#7a3820}
+.parti-pill[data-p="DEM"]{background:#d9d8c2;color:#5c4d1e}
+.parti-pill[data-p="YRP"]{background:#d4c5d8;color:#4a2a5a}
+.parti-pill[data-p="İYİP"]{background:#cad8d2;color:#1f5240}
+.tercih-flag{
+  position:absolute;top:0;right:0;
+  background:var(--accent);color:white;
+  font-family:"JetBrains Mono",monospace;font-size:9px;
+  padding:3px 10px;letter-spacing:.05em;
+  border-bottom-left-radius:8px;
+}
+
+/* Filter sheet */
+.sheet-bg{
+  position:fixed;inset:0;background:rgba(31,26,22,.4);
+  z-index:90;opacity:0;pointer-events:none;
+  transition:opacity .2s ease;
+}
+.sheet-bg.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;z-index:91;background:var(--paper);
+  display:flex;flex-direction:column;
+  transition:transform .25s cubic-bezier(.32,.72,0,1);
+}
+.sheet.filter{
+  left:0;right:0;bottom:0;max-height:85vh;
+  border-radius:16px 16px 0 0;
+  transform:translateY(100%);
+}
+.sheet.filter.show{transform:translateY(0)}
+.sheet.detail{
+  left:0;right:0;bottom:0;top:0;
+  transform:translateX(100%);
+}
+.sheet.detail.show{transform:translateX(0)}
+@media(min-width:760px){
+  .sheet.detail{
+    left:auto;right:0;top:0;bottom:0;width:min(640px,90vw);
+    border-left:1px solid var(--line);
+    box-shadow:-20px 0 50px -20px rgba(31,26,22,.25);
+  }
+}
+
+.sheet-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid var(--line);
+  flex-shrink:0;background:var(--paper);
+  position:sticky;top:0;z-index:5;
+}
+.sheet-head .grab{
+  position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:36px;height:4px;border-radius:2px;background:var(--line);
+}
+.sheet.detail .grab{display:none}
+.sheet-head h2{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:19px;font-style:italic}
+.sheet-head h2 em{font-style:normal}
+.close-btn{
+  width:34px;height:34px;border:none;background:var(--bg-2);
+  border-radius:99px;cursor:pointer;display:grid;place-items:center;
+  color:var(--ink-2);
+}
+.close-btn:hover{background:var(--ink);color:var(--bg)}
+
+.sheet-body{overflow-y:auto;padding:14px 18px 28px;flex:1}
+
+.filter-group{margin-bottom:18px}
+.filter-group h3{
+  margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);font-family:"JetBrains Mono",monospace;font-weight:500;
+}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{
+  padding:6px 11px;border:1px solid var(--line);background:transparent;
+  border-radius:99px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2);
+  transition:all .15s;
+}
+.opt[data-on="1"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.opt:hover{border-color:var(--ink-2)}
+
+.sheet-foot{
+  padding:12px 18px;border-top:1px solid var(--line);
+  display:flex;gap:8px;flex-shrink:0;background:var(--paper);
+}
+.btn{
+  flex:1;padding:11px 16px;border-radius:10px;font:inherit;
+  border:1px solid var(--line);background:var(--paper);cursor:pointer;
+  font-size:14px;font-weight:500;
+}
+.btn-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover{border-color:var(--ink-2)}
+
+/* Detail */
+.detail-hero{padding:20px 22px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.detail-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.detail-title{
+  font-family:"Fraunces",Georgia,serif;font-weight:500;
+  font-size:clamp(24px,5vw,30px);line-height:1.1;letter-spacing:-.015em;
+  margin:0 0 6px;
+}
+.detail-sub{color:var(--ink-2);font-size:15px}
+
+.detail-section{padding:18px 22px;border-bottom:1px solid var(--line)}
+.detail-section:last-child{border-bottom:none}
+.detail-section h4{
+  margin:0 0 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);font-family:"JetBrains Mono",monospace;font-weight:500;
+}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:10px 14px;font-size:14px;align-items:baseline}
+.kv dt{color:var(--muted);font-size:12px;line-height:1.5}
+.kv dd{margin:0;color:var(--ink);line-height:1.5;word-break:break-word}
+.kv dd a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+.doc-badges{display:flex;flex-wrap:wrap;gap:6px}
+.doc-badge{
+  padding:5px 10px;border-radius:6px;font-size:12px;
+  background:var(--green);color:white;font-weight:500;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.doc-badge.absent{background:var(--bg-2);color:var(--muted)}
+
+.action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.action-btn{
+  flex:1;min-width:0;padding:11px 14px;border-radius:10px;border:1px solid var(--line);
+  background:var(--paper);font:inherit;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;color:var(--ink);font-weight:500;
+}
+.action-btn:hover{border-color:var(--ink-2)}
+.action-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.action-btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.action-btn svg{flex-shrink:0}
+
+/* Empty state */
+.empty{
+  text-align:center;padding:60px 20px;color:var(--muted);
+}
+.empty h3{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500;color:var(--ink-2);margin:0 0 6px;font-size:22px}
+.empty p{margin:0 0 14px;font-size:14px}
+
+.note-block{
+  background:var(--bg-2);border-left:3px solid var(--accent);
+  padding:10px 14px;border-radius:0 6px 6px 0;
+  font-size:13px;font-style:italic;color:var(--ink-2);
+}
+
+/* Scroll lock helper */
+body.locked{overflow:hidden}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <h1>Koruma Restorasyon <em>Projeleri</em></h1>
+      <div class="count mono" id="count">— /  88</div>
+    </div>
+    <div class="search-row">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" inputmode="search" placeholder="Yapı, belediye, ofis, il ara…" autocomplete="off">
+      </label>
+      <button class="btn-filter" id="btnFilter" data-count="0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+        Filtre <span class="dot" id="filterDot">0</span>
+      </button>
+    </div>
+    <div class="chips" id="quickChips"></div>
+  </div>
+</header>
+
+<main>
+  <div class="results-bar">
+    <span id="resultsText">88 proje gösteriliyor</span>
+    <select class="sort-sel" id="sortSel">
+      <option value="default">Sıra: Varsayılan</option>
+      <option value="name">Ada göre A–Z</option>
+      <option value="city">İle göre A–Z</option>
+      <option value="cost-d">Maliyet ↓</option>
+      <option value="cost-a">Maliyet ↑</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <h3>Eşleşen proje bulunamadı</h3>
+    <p>Aramayı veya filtreleri değiştirmeyi deneyin.</p>
+    <button class="btn btn-primary" id="resetAll" style="max-width:200px;margin:0 auto">Tüm filtreleri temizle</button>
+  </div>
+</main>
+
+<div class="sheet-bg" id="bg"></div>
+
+<aside class="sheet filter" id="filterSheet" aria-hidden="true">
+  <div class="sheet-head"><span class="grab"></span><h2><em>Filtrele</em> & gez</h2><button class="close-btn" id="closeFilter" aria-label="Kapat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="sheet-body" id="filterBody"></div>
+  <div class="sheet-foot">
+    <button class="btn" id="clearFilters">Temizle</button>
+    <button class="btn btn-primary" id="applyFilters">Uygula</button>
+  </div>
+</aside>
+
+<aside class="sheet detail" id="detailSheet" aria-hidden="true">
+  <div class="sheet-head"><span class="grab"></span><h2 id="detailTitle"><em>Proje</em> Detayı</h2><button class="close-btn" id="closeDetail" aria-label="Kapat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="sheet-body" id="detailBody" style="padding:0"></div>
+</aside>
+
+<script>
+const DATA = [{"id":"prj_1001","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"kivi","iletisim":"Ömer Yılmaz","belediye":"Adıyaman Belediyesi","yapi":"Mehmet Efendi Konağı","il":"Adıyaman","ilce":"Adıyaman","mulkiyet":"Adıyaman Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":["Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Müze, Sergi, Kamusal ve Yerel Kullanım","baskan":"Abdurrahman Tutdere","parti":"CHP","yetkili":"Ayfer Bozan","tel":"+903527415934","email":"ayfer.bozan@adiyaman.bel.tr","yapiAlan":"314","toplamAlan":"464","parselAlan":"314","maliyet":"Fikir Projesi 254.025 TL + Rölöve 898.473 TL","adres":"Musalla Mahallesi Demirci Pazarı Mevkii 2/137 Adıyaman Merkez","konum":"https://maps.app.goo.gl/ojEhs4zkwEAGNp4x9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1006","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"2x1","iletisim":"Kutlu Bal","belediye":"Akdağmadeni Belediyesi","yapi":"Akdağmadeni Kilisesi","il":"Yozgat","ilce":"Akdağmadeni","mulkiyet":"","tescil":"2.Grup","sit":"Yok","onayli":"2R","roloveTarih":"21.12.2006","docs":["Rölöve","Restitüsyon","Avan Proje","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kent Müzesi","baskan":"Nezih Yalçın","parti":"MHP","yetkili":"Adem Yıldırım","tel":"5439788386","email":"admyldrm66@gmail.com","yapiAlan":"334","toplamAlan":"2383.16","parselAlan":"2383.16","maliyet":"Rölöve 1.880.814 + Fikir 594.280 TL","adres":"Yeşildere Mahallesi 108. Sokak No:1 Akdağmadeni/Yozgat","konum":"https://maps.app.goo.gl/MAMcusaGLzWCjnep6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1007","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"kaa works","iletisim":"Bahadır Kantarcı","belediye":"Akören Belediyesi","yapi":"Tarihi Sarnıç","il":"Konya","ilce":"Akören","mulkiyet":"Akören Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"2R","roloveTarih":"20.01.2006","docs":["Rölöve"],"sonKullanim":"Çeşme","yeniKullanim":"334","baskan":"İsmail Arslan","parti":"MHP","yetkili":"Hanim Ötgün","tel":"0554 938 25 17","email":"hanim.otgun@akoren.bel.tr","yapiAlan":"108","toplamAlan":"108","parselAlan":"645.41","maliyet":"Rölöve 230.660 + Fikir 225.437 TL","adres":"Ağalar Mahallesi Altan Tufan Caddesi Akören/Konya","konum":"https://maps.app.goo.gl/2CfkyFn3qJDc3VpUA","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1010","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"teğet","iletisim":"Ertuğ Uçar","belediye":"Akseki Belediyesi","yapi":"Belediye Evi Sümüklü Sami","il":"Antalya","ilce":"Akseki","mulkiyet":"Akseki Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"2R","roloveTarih":"14.11.2017","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Belediye Evi","baskan":"İlkay Akca","parti":"CHP","yetkili":"Servet Kaya","tel":"5435093508","email":"sahinservettt@gmail.com","yapiAlan":"134","toplamAlan":"271","parselAlan":"486","maliyet":"Rölöve 613.937 + Fikir 177.380 TL","adres":"Hacı İlyas Mah. Külahçı Sok. No:9 Akseki Antalya","konum":"https://maps.app.goo.gl/nbfAF9QZUzay9JET6","hasFoto":false,"hasDrone":false,"not":"Tercih edilen proje"},{"id":"prj_1011","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"asma","iletisim":"Ali Sinan","belediye":"Akseki Belediyesi","yapi":"Yeğen Mehmet Paşa Sokak Düzenlemesi","il":"Antalya","ilce":"Akseki","mulkiyet":"","tescil":"","sit":"Kentsel Sit","onayli":"Rölöve","roloveTarih":"16.12.2013","docs":["Rölöve","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Sokak Çevre Düzenlemesi","baskan":"İlkay Akca","parti":"CHP","yetkili":"Servet Kaya","tel":"5435093508","email":"sahinservettt@gmail.com","yapiAlan":"","toplamAlan":"1960","parselAlan":"1960","maliyet":"Sokak Sağlıklaştırması 737.088 TL","adres":"Yeğen Mehmet Paşa Sokak","konum":"https://maps.app.goo.gl/BnW8sYhU4qazVUpk9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1012","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"kivi","iletisim":"Ömer Yılmaz","belediye":"Akşehir Belediyesi","yapi":"Yukarı Hamam","il":"Konya","ilce":"Akşehir","mulkiyet":"Akşehir Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"2R","roloveTarih":"09.03.2018","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Sergi Alanı","yeniKullanim":"Bizim belirleyeceğimiz fonksiyon","baskan":"Ahmet Nuri Köksal","parti":"CHP","yetkili":"Ayça Peker Tetik","tel":"5078574257","email":"aycpkr@gmail.com","yapiAlan":"740","toplamAlan":"569","parselAlan":"1184","maliyet":"Fikir Projesi 359.178 TL","adres":"Çimenli Mahallesi","konum":"https://g.co/kgs/V38fwZk","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1013","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"mimarlık işleri","iletisim":"Kemal Bal","belediye":"Amasra Belediyesi","yapi":"Amasra Tarih Durağı Ve Çevre Düzenleme","il":"Bartın","ilce":"Amasra","mulkiyet":"","tescil":"Yok","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Yeşil Alan","baskan":"Recai Çakır","parti":"CHP","yetkili":"Ali Topcu","tel":"5065396001","email":"alitpc89@gmail.com","yapiAlan":"","toplamAlan":"138.49","parselAlan":"138.49","maliyet":"Fikir Projesi 50.366 TL","adres":"Kum Mahallesi Küçük Liman Caddesi Amasra/Bartın","konum":"https://maps.app.goo.gl/vQPiGCBASGkmH9kn9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1015","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje ve Rölöve","etap":"1. Etap","ofis":"novos","iletisim":"Hande Ciğerli","belediye":"Arapgir Belediyesi","yapi":"Kuluğbeyoğlu Konağı","il":"Malatya","ilce":"Arapgir","mulkiyet":"Arapgir Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Müze, Sergi","baskan":"Haluk Cömertoğlu","parti":"CHP","yetkili":"Senem Zaimoğlu","tel":"0533 717 78 90","email":"senemzaimoglu@gmail.com","yapiAlan":"200","toplamAlan":"820","parselAlan":"837.25","maliyet":"Rölöve 1.429.905 + Fikir 406.948 TL","adres":"Berenge Mahallesi Cevat Paşa Caddesi No:9 Arapgir-Malatya","konum":"https://maps.app.goo.gl/zoiyEkVfyeevPpyp8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1016","tur":"3R PROJELERİ","altTur":"3R","etap":"1. Etap","ofis":"MNK","iletisim":"","belediye":"Ardahan Belediyesi","yapi":"Tarihi Çelik Köprü","il":"Ardahan","ilce":"Ardahan","mulkiyet":"Yol Boşluğu","tescil":"2.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Köprü","yeniKullanim":"Kamusal Kullanım Yaya ve Bisiklet Yolu","baskan":"Faruk Demir","parti":"CHP","yetkili":"Rukiye Keser","tel":"5424255040","email":"rukiyekeser75@gmail.com","yapiAlan":"","toplamAlan":"750","parselAlan":"","maliyet":"Rölöve 1.141.000 + Restitüsyon 507.000 + Restorasyon 887.000 = 2.535.000 TL","adres":"Ardahan Merkez Halilefendi Mahallesi","konum":"https://maps.app.goo.gl/E2EEdceBWumycYn69","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1017","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"kaa","iletisim":"Bahadır Kantarcı","belediye":"Arsuz Belediyesi","yapi":"Arsuz Tarihi Köy İçi Rekonstrüksiyon Ve Sokak","il":"Hatay","ilce":"Arsuz","mulkiyet":"Özel Mülkiyet + Hazine","tescil":"2.Grup","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kamusal Kullanım","baskan":"Sami Üstün","parti":"CHP","yetkili":"Özgür Murt","tel":"05432612013","email":"ozgurmurt@arsuz.bel.tr","yapiAlan":"36500","toplamAlan":"42800","parselAlan":"","maliyet":"Sokak Sağlıklaştırması 854.288 TL","adres":"Uluçınar Mahallesi Akdeniz Caddesi Arsuz/Hatay","konum":"https://maps.app.goo.gl/TMqxAj5RqB55nLRe7","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1018","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"cm mimarlık","iletisim":"Cem Sorguç","belediye":"Artuklu Belediyesi","yapi":"Kayseriye Pasajı (Kasrı Bedesten)","il":"Mardin","ilce":"Artuklu","mulkiyet":"Artuklu Belediyesi","tescil":"1.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Dükkan","yeniKullanim":"Kamusal Kullanım","baskan":"Mehmet Ali Amak","parti":"DEM","yetkili":"Dilan Bilin","tel":"5465587098","email":"dilanbilin@gmail.com","yapiAlan":"846.78","toplamAlan":"1693.56","parselAlan":"846.78","maliyet":"Rölöve 1.458.306 + Fikir 474.767 TL","adres":"Ulucami Mahallesi 100. Serinka Sokak No:6 Artuklu/Mardin","konum":"https://maps.google.com/kayseriye","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1022","tur":"3R PROJELERİ","altTur":"3R","etap":"1. Etap","ofis":"MNK","iletisim":"","belediye":"Bartın Belediyesi","yapi":"Aya Yorgi Kilisesi","il":"Bartın","ilce":"Bartın","mulkiyet":"Bartın Belediyesi","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kültür Evi","yeniKullanim":"Kültür ve Sanat Evi","baskan":"Muhammet Rıza Yalçınkaya","parti":"CHP","yetkili":"Kubilay Coşkun","tel":"5448785054","email":"kubilaycoskun74@gmail.com","yapiAlan":"248","toplamAlan":"430","parselAlan":"617.68","maliyet":"Rölöve 994.685 + Restitüsyon 442.081 + Restorasyon 696.278 = 2.133.045 TL","adres":"Kırtepe Mah. Santral Sokak No:6 Bartın","konum":"https://maps.app.goo.gl/D62iVuPUgXzhGqW87","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1023","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"novos","iletisim":"Hande Ciğerli","belediye":"Battalgazi Belediyesi","yapi":"Karahatun Sokak Sağlıklaştırma","il":"Malatya","ilce":"Battalgazi","mulkiyet":"","tescil":"","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"Kamusal Kullanım","baskan":"Bayram Taşkın","parti":"AKP","yetkili":"Gönül Kılıç","tel":"5321135029","email":"strateji.gelistirme@battalgazi.bel.tr","yapiAlan":"","toplamAlan":"","parselAlan":"300 M Uzunluk","maliyet":"Sokak Sağlıklaştırma 441.154 TL","adres":"Bahçebaşı Mahallesi Karahatun Sokak Battalgazi/Malatya","konum":"https://maps.app.goo.gl/SsR5gNYzoreL2RwEA","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1025","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"buda","iletisim":"Burak Pelenk","belediye":"Bilecik Belediyesi","yapi":"Devecioğlu Değirmeni","il":"Bilecik","ilce":"Bilecik","mulkiyet":"Bilecik Belediyesi","tescil":"Anıtsal","sit":"1.Derece","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kamusal Kullanım","baskan":"Melek Mızrak Subaşı","parti":"CHP","yetkili":"Bilen Gökten","tel":"5354894864","email":"bilengokten@gmail.com","yapiAlan":"56.1","toplamAlan":"62","parselAlan":"180.66","maliyet":"Rölöve 197.290 + Fikir 33.577 TL","adres":"Cumhuriyet Mahallesi İmar Dışı Sokak No:2 Merkez/Bilecik","konum":"https://maps.app.goo.gl/zegAGRRzn143osng7","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1026","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"eaa","iletisim":"Emre Arolat","belediye":"Birecik Belediyesi","yapi":"Eski Belediye Binası","il":"Şanlıurfa","ilce":"Birecik","mulkiyet":"Birecik Belediyesi","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Otel","baskan":"Mehmet Begit","parti":"DEM","yetkili":"Bekir Sıtkı Toktay","tel":"5302053468","email":"bekirsitkitoktay@hotmail.com","yapiAlan":"446","toplamAlan":"892","parselAlan":"446","maliyet":"Rölöve 1.513.309 + Fikir 288.249 TL","adres":"Merkez Mh. Y.Kemal Yaşar Cad. No:28 Birecik/Şanlıurfa","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1027","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"buda","iletisim":"Burak Pelenk","belediye":"Bozyazı Belediyesi","yapi":"112. Sokak Sağlıklaştırma","il":"Mersin","ilce":"Bozyazı","mulkiyet":"","tescil":"1.Grup","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"","baskan":"Mustafa Çetinkaya","parti":"MHP","yetkili":"Hüseyin Saçma","tel":"5060658932","email":"bozyazibel@hotmail.com","yapiAlan":"3128.41","toplamAlan":"5537.20","parselAlan":"6047.55","maliyet":"Sokak Sağlıklaştırma 1.751.948 TL","adres":"112. Sokak Bozyazı, Mersin","konum":"https://maps.app.goo.gl/WnjqPtD4S9DiVV5n6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1028","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"asma mimarlık","iletisim":"Ali Sinan","belediye":"Burdur Belediyesi","yapi":"Murtazaaliler Evi","il":"Burdur","ilce":"Burdur","mulkiyet":"Burdur Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"2R","roloveTarih":"16.06.2020","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Sagalassos Tanıtım Evi","baskan":"Ali Orkun Ercengiz","parti":"CHP","yetkili":"Ali Orkun Ercengiz","tel":"0 248 233 53 90","email":"imar@burdur.bel.tr","yapiAlan":"137","toplamAlan":"424","parselAlan":"201.9","maliyet":"Rölöve 830.541 + Fikir 232.127 TL","adres":"İnönü Mah. Hacıömer Sokak No:3 Burdur","konum":"https://maps.app.goo.gl/bLUBBGstQaDtmBsw8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1029","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"pug","iletisim":"Pınar Gülpınar","belediye":"Burhaniye Belediyesi","yapi":"Mahkeme Mahallesi Aşağı Çarşı Caddesi","il":"Balıkesir","ilce":"Burhaniye","mulkiyet":"","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak ve Kilise","yeniKullanim":"Kamusal Kullanım","baskan":"Ali Kemal Deveciler","parti":"CHP","yetkili":"Büşra Öykü Akses","tel":"0543 483 22 30","email":"oykuakses@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"180 M Uzunluk","maliyet":"Sokak Sağlıklaştırma 843.042 TL","adres":"Mahkeme Mahallesi Aşağı Çarşı Cd. Burhaniye/Balıkesir","konum":"https://maps.app.goo.gl/aaahunZb865xZuHVA","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1034","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"flat c","iletisim":"Bulut Cebeci","belediye":"Çatalca Belediyesi","yapi":"Kaleiçi Mahallesi Sokak Sağlıklaştırma","il":"İstanbul","ilce":"Çatalca","mulkiyet":"","tescil":"","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"","yeniKullanim":"Turizm","baskan":"Erhan Güzel","parti":"CHP","yetkili":"Tuba Soy Gündüz","tel":"5353391010","email":"tuba.soy@catalca.bel.tr","yapiAlan":"3800","toplamAlan":"","parselAlan":"6950","maliyet":"Sokak Sağlıklaştırma 1.586.738 TL","adres":"Çatalca Kaleiçi Mahallesi (Topuklu Cad. vd.)","konum":"https://maps.app.goo.gl/fVXKY4bqzQRnrPgy9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1035","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"caps","iletisim":"Cemil Aktaş","belediye":"Çaycuma Belediyesi","yapi":"Çaycuma Sokak Sağlıklaştırma","il":"Zonguldak","ilce":"Çaycuma","mulkiyet":"","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Yaya Bölgesi","yeniKullanim":"Yaya Bölgesi","baskan":"","parti":"","yetkili":"Soner Demir","tel":"5068801604","email":"sonerdemir_pm@hotmail.com","yapiAlan":"","toplamAlan":"11300","parselAlan":"","maliyet":"Sokak Sağlıklaştırma 1.328.588 TL","adres":"Çay Mahallesi Atatürk Bulvarı-Cumhuriyet Meydanı Çaycuma","konum":"https://maps.app.goo.gl/jFTLCGviaysQf6fU7","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1036","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"zemberek","iletisim":"Başak Emrence","belediye":"Daday Belediyesi","yapi":"Köpekçioğlu Konağı","il":"Kastamonu","ilce":"Daday","mulkiyet":"Maliye Hazinesi (Tahsis var)","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sergi Alanı","yeniKullanim":"Belediye Hizmet Binası","baskan":"Selahattin Yanık","parti":"CHP","yetkili":"Selahattin Yanık","tel":"03666161005","email":"selyanik@hotmail.com","yapiAlan":"280","toplamAlan":"840","parselAlan":"864.15","maliyet":"Rölöve 1.448.447 + Fikir 414.186 TL","adres":"Merkez Mahallesi Cumhuriyet Caddesi No:28 Daday/Kastamonu","konum":"https://maps.app.goo.gl/twmaD9dygxvzimk48","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1037","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"koop","iletisim":"Burak Dolu","belediye":"Dargeçit Belediyesi","yapi":"Eski Çarşı Yolu Sokak Sağlıklaştırma","il":"Mardin","ilce":"Dargeçit","mulkiyet":"","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"Kamusal Kullanım","baskan":"Asya Gezer","parti":"DEM","yetkili":"Abdulselam Kavak","tel":"0545 532 19 73","email":"dargecitbelediyesi4747@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"700","maliyet":"Sokak Sağlıklaştırma 252.088 TL","adres":"Safa Mahallesi Eski Çarşı Dargeçit/Mardin","konum":"https://maps.app.goo.gl/16SoPnG73fdK9ZFG8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1038","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje ve Rölöve","etap":"1. Etap","ofis":"mvdy","iletisim":"Mert Velipaşa","belediye":"Demirci Belediyesi","yapi":"Güdücüler Konutu","il":"Manisa","ilce":"Demirci","mulkiyet":"Demirci Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Sosyo-Kültürel Tesis","baskan":"Erkan Kara","parti":"AKP","yetkili":"Mehmet Balcı","tel":"5462535822","email":"imar@demirci-bld.gov.tr","yapiAlan":"178","toplamAlan":"356","parselAlan":"308.35","maliyet":"Rölöve 710.829 + Fikir 194.899 TL","adres":"Mektep Caddesi No:27 Demirci/Manisa","konum":"https://maps.app.goo.gl/7vq3VLPrJwGurtj68","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1039","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"bark mimarlık","iletisim":"Osman Can Bagatır","belediye":"Didim Belediyesi","yapi":"Akköy Avlulu Ev","il":"Aydın","ilce":"Didim","mulkiyet":"Didim Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kamusal Kullanım","baskan":"Hatice Gençay","parti":"CHP","yetkili":"Halim Yüksel","tel":"5557518331","email":"yukselhalim4@gmail.com","yapiAlan":"46.66","toplamAlan":"123.46","parselAlan":"420.96","maliyet":"Rölöve 386.632 + Fikir 153.290 TL","adres":"Akköy Mahallesi Şükran Güngör Caddesi No:6 Didim-Aydın","konum":"https://maps.app.goo.gl/MEEeup9pHtv3CnkW7","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1040","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"bbmd","iletisim":"Özgür Bingöl","belediye":"Divriği Belediyesi","yapi":"Divriği Kent Müzesi","il":"Sivas","ilce":"Divriği","mulkiyet":"Divriği Belediyesi","tescil":"","sit":"Kentsel Sit, Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Belediye Garajı","yeniKullanim":"Kent Tarihi Müzesi","baskan":"Cihan Deniz Akbaş","parti":"CHP","yetkili":"Cihan Deniz Akbaş","tel":"5326599258","email":"divrigi_bel58@hotmail.com","yapiAlan":"500","toplamAlan":"1200","parselAlan":"1709.09","maliyet":"Fikir Projesi 363.178 TL","adres":"Mercantepe Mahallesi Nuri Demirağ Caddesi No:1 Divriği/Sivas","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1041","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"nun mimarlık","iletisim":"Celaleddin Çelik","belediye":"Dulkadiroğlu Belediyesi","yapi":"Tasavvuf Musiki Müzesi","il":"Kahramanmaraş","ilce":"Dulkadiroğlu","mulkiyet":"Dulkadiroğlu Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"2R","roloveTarih":"30.05.2018","docs":["Rölöve","Restitüsyon","Avan Proje","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Tasavvuf Musiki Müzesi","baskan":"Mehmet Akpınar","parti":"YRP","yetkili":"Tuğba Büyükkekeç Kirik","tel":"0 538 830 59 04","email":"tugbakirik@dulkadiroglu.bel.tr","yapiAlan":"104","toplamAlan":"220","parselAlan":"338.71","maliyet":"Rölöve 390.893 + Fikir 185.045 TL","adres":"Turan Mahallesi 70005 Sk. Dulkadiroğlu/Kahramanmaraş","konum":"https://maps.app.goo.gl/oGZmnZZBN45rCEHA9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1042","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"pug","iletisim":"Pınar Gülpınar","belediye":"Edirne Belediyesi","yapi":"Karaağaç Tarihi Gar Binası","il":"Edirne","ilce":"Edirne","mulkiyet":"Edirne Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Çok Amaçlı Yapı (Kitap Kafe - Sergi - Müze)","baskan":"Filiz Gencan Akın","parti":"CHP","yetkili":"Filiz Gencan Akın","tel":"0 532 550 98 76","email":"cenk22erguden@gmail.com","yapiAlan":"250","toplamAlan":"117","parselAlan":"3095","maliyet":"Rölöve 1.366.043 + Fikir 717.194 TL","adres":"Karaağaç Mah. Lozan Cadddesi No:3 Edirne","konum":"https://maps.app.goo.gl/bphpoj8RWAnKp6GG6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1043","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje ve Rölöve","etap":"1. Etap","ofis":"pug","iletisim":"Pınar Gülpınar","belediye":"Edremit Belediyesi","yapi":"Tarihi Zeytinyağı Fabrikası","il":"Balıkesir","ilce":"Edremit","mulkiyet":"Edremit Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Metruk","yeniKullanim":"Müze-Sergi","baskan":"Mehmet Ertaş","parti":"CHP","yetkili":"Gözde Ören","tel":"5316563268","email":"gozdeoren@outlook.com","yapiAlan":"295.05","toplamAlan":"445.35","parselAlan":"787","maliyet":"Rölöve 863.804 + Fikir 394.697 TL","adres":"Altınoluk Mah. Kuyudere Cad. Köyiçi Mevkii Edremit/Balıkesir","konum":"https://maps.app.goo.gl/eazMvCNmySdS827y9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1044","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"mert uslu","iletisim":"Mert Uslu","belediye":"Efeler Belediyesi","yapi":"Sokak Sağlıklaştırma (1629, 1606, 1617 vd.)","il":"Aydın","ilce":"Efeler","mulkiyet":"","tescil":"","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak ve Salı Pazarı","yeniKullanim":"Turizm","baskan":"Anıl Yetişkin","parti":"CHP","yetkili":"Sibel Erbaş","tel":"0539 761 97 95","email":"etutproje@efeler.bel.tr","yapiAlan":"","toplamAlan":"","parselAlan":"10000","maliyet":"Sokak sağlıklaştırma 2.637.531 TL","adres":"Köprülü-Veysipaşa Mahallesi sokakları Efeler/Aydın","konum":"https://maps.app.goo.gl/iTP8nED3pQscxdBt6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1045","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"nous","iletisim":"Cihan Sevindik","belediye":"Erbaa Belediyesi","yapi":"Eski Erbaa Hükümet Konağı Ve Meydanı","il":"Tokat","ilce":"Erbaa","mulkiyet":"Erbaa Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Hükümet Konağı","yeniKullanim":"Kent Müzesi","baskan":"Ertuğrul Karagöz","parti":"MHP","yetkili":"Fatih Sönmez","tel":"5435372712","email":"sonmezf60@hotmail.com","yapiAlan":"738.38","toplamAlan":"2500","parselAlan":"8732","maliyet":"Rölöve 2.746.000 + Fikir 615.000 TL","adres":"Cumhuriyet Mahallesi Erbaa/Tokat","konum":"https://maps.app.goo.gl/eKcKN6PpJs4Jy5789","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1046","tur":"AVAN PROJE","altTur":"3R ve İç Mimari Avan","etap":"1. Etap","ofis":"kivi","iletisim":"Ömer Yılmaz","belediye":"Ereğli Belediyesi","yapi":"Hoca Salim Evi","il":"Konya","ilce":"Ereğli","mulkiyet":"Ereğli Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"2R","roloveTarih":"19.12.2023","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Müze","baskan":"Ümit Akpınar","parti":"CHP","yetkili":"Nihal Saygin Ayhan","tel":"5546505542","email":"nihalsayginayhan@gmail.com","yapiAlan":"187.37","toplamAlan":"336.23","parselAlan":"684.65","maliyet":"Rölöve 892.213 + Fikir 354.348 TL","adres":"Hacı Mütahir Mahallesi Üçgöz Caddesi Ereğli/Konya","konum":"https://maps.app.goo.gl/fk4igfafQ9nwpKfP9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1047","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"rasa mim","iletisim":"Tunahan Koç","belediye":"Erzurum Büyükşehir Belediyesi","yapi":"Eski Cephanelik Binası","il":"Erzurum","ilce":"Erzurum","mulkiyet":"Erzurum BB","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Sosyo-kültürel Tesis Alanı","baskan":"Mehmet Sekmen","parti":"AKP","yetkili":"Mustafa Aygün","tel":"5317472943","email":"ebbproje25@gmail.com","yapiAlan":"100","toplamAlan":"100","parselAlan":"17600","maliyet":"Rölöve 600.038 + Fikir 311.655 TL","adres":"Yakutiye İlçesi İstasyon Mahallesi Erzurum","konum":"https://maps.app.goo.gl/3iknc2JfWe7vNMeS8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1048","tur":"3R PROJELERİ","altTur":"3R","etap":"1. Etap","ofis":"MNK","iletisim":"","belediye":"Eskigediz Belediyesi","yapi":"Gediz Kayası Su Kemeri","il":"Kütahya","ilce":"Eskigediz","mulkiyet":"Maliye Hazinesi","tescil":"1.Grup","sit":"Doğal Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Su Kemeri","yeniKullanim":"Kamusal Kullanım","baskan":"Mustafa Arslan","parti":"MHP","yetkili":"Yüksel Ulu","tel":"5332031641","email":"yukseleskigediz@gmail.com","yapiAlan":"80","toplamAlan":"200","parselAlan":"48226.18","maliyet":"Rölöve 238.200 + Restitüsyon 105.800 + Restorasyon 185.300 = 529.300 TL","adres":"Camikebir Mahallesi Bahçelievler 8. Sokak No:1A Eskigediz/Kütahya","konum":"https://maps.app.goo.gl/FAY3SKeCBLtM1rwJ9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1057","tur":"KENTSEL TASARIM","altTur":"Kentsel Tasarım","etap":"2. Etap","ofis":"frea","iletisim":"Fatih Yavuz","belediye":"Kalecik Belediyesi","yapi":"Kaleye Çıkan Patika Yol","il":"Ankara","ilce":"Kalecik","mulkiyet":"","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"Sağlıklaştırma","baskan":"Satılmış Karakoç","parti":"CHP","yetkili":"Tuğba Çetin","tel":"5455023092","email":"kalecikbelediyesi@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"25687.12","maliyet":"Kentsel Tasarım 804.190 TL","adres":"Çanşa Kale Mahallesi ve çevresi Kalecik/Ankara","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1058","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"mert uslu","iletisim":"Mert Uslu","belediye":"Karacasu Belediyesi","yapi":"Töz Evi","il":"Aydın","ilce":"Karacasu","mulkiyet":"Karacasu Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Müze","baskan":"Mustafa Büyükyapıcı","parti":"CHP","yetkili":"Mustafa Büyükyapıcı","tel":"2564412011","email":"karacasubelediyesi@hotmail.com","yapiAlan":"124","toplamAlan":"270","parselAlan":"372","maliyet":"Rölöve 473.254 + Fikir 203.658 TL","adres":"Yaylalı Mahallesi Karacasu/Aydın","konum":"https://yandex.com.tr/harita/karacasu","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1059","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"9016 mimarlık","iletisim":"Metin Polat","belediye":"Karadeniz Ereğlisi","yapi":"Cıbıroğlu Konağı","il":"Zonguldak","ilce":"Karadeniz Ereğlisi","mulkiyet":"Karadeniz Ereğli Belediyesi","tescil":"2.Grup","sit":"Arkeolojik Sit","onayli":"2R","roloveTarih":"03.07.2013","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Kent Müzesi","yeniKullanim":"Dijital Kent Müzesi","baskan":"Halil Posbıyık","parti":"CHP","yetkili":"Halime Çetin","tel":"5358361152","email":"halimecetin@kdzeregli.bel.tr","yapiAlan":"548","toplamAlan":"548","parselAlan":"437.17","maliyet":"Fikir 295.825 + Rölöve 1.035.387 TL","adres":"Akarca Mahallesi Ressam Osman Zeki Oral Sokak No:37 Ereğli/Zonguldak","konum":"https://maps.app.goo.gl/1eNQW6mKqoeWNPFz6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1061","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"kivi","iletisim":"Ömer Yılmaz","belediye":"Kaş Belediyesi","yapi":"Tarihi Tahıl Ambarları","il":"Antalya","ilce":"Kaş","mulkiyet":"Kamu Ortak Malı","tescil":"1.Grup","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Tahıl Ambarı","yeniKullanim":"Zahire Depolama ve Sergi Alanı","baskan":"Erol Demirhan","parti":"CHP","yetkili":"Erol Demirhan","tel":"5326309417","email":"bihtterr@gmail.com","yapiAlan":"600","toplamAlan":"400","parselAlan":"30163.43","maliyet":"Kentsel Tasarım 488.612 TL","adres":"Bezirgan Mahallesi Kaş/Antalya","konum":"https://maps.app.goo.gl/LV6gtiJUJ1KPqj9k9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1064","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"flat c","iletisim":"Bulut Cebeci","belediye":"Kemalpaşa Belediyesi","yapi":"Makriyal Kilisesi","il":"Artvin","ilce":"Kemalpaşa","mulkiyet":"Maliye Hazinesi","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kamusal Kullanım","baskan":"Erhan Yılmaz","parti":"CHP","yetkili":"Murat Albay","tel":"05336037025","email":"albaymurat74@hotmail.com","yapiAlan":"104","toplamAlan":"104","parselAlan":"1668.34","maliyet":"Rölöve 436.715 + Fikir 469.635 TL","adres":"Uzunyalı Mahallesi Atatürk Bulvarı Kemalpaşa/Artvin","konum":"https://maps.app.goo.gl/9abndLupNQEjejA97","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1065","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"sard studio","iletisim":"Murat Sökün","belediye":"Keşan Belediyesi","yapi":"Keşan Kültür Evi","il":"Edirne","ilce":"Keşan","mulkiyet":"Keşan Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Keşan Kültür Evi","baskan":"Mehmet Özcan","parti":"CHP","yetkili":"Aslı Avcı","tel":"535 5893137","email":"asli.avci@kesan.bel.tr","yapiAlan":"548","toplamAlan":"548","parselAlan":"437.17","maliyet":"Rölöve 259.833 + Fikir 159.495 TL","adres":"Büyükcami Mahallesi 379 Ada 19 Parsel Keşan/Edirne","konum":"https://maps.app.goo.gl/EKH7fFyCkMQmVm71A","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1067","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"kaa","iletisim":"Bahadır Kantarcı","belediye":"Kilis Belediyesi","yapi":"Türbedar Ve Şıh Camii Sok. Sağlıklaştırma","il":"Kilis","ilce":"Kilis","mulkiyet":"","tescil":"","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"Kamusal Kullanım","baskan":"Hakan Bilecen","parti":"CHP","yetkili":"Mehmet Murat Bilecen","tel":"5327854281","email":"mmuratbilecen@hotmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"2000","maliyet":"Sokak Sağlıklaştırması 1.112.581 TL","adres":"Karaali Mahallesi Türbedar Ve Şıh Camii Sokak Kilis","konum":"https://maps.app.goo.gl/hTvtUEJ5APiKpnuLA","hasFoto":false,"hasDrone":false,"not":"Tercih edilen proje"},{"id":"prj_1069","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"melt","iletisim":"Cemre Önertürk","belediye":"Kula Belediyesi","yapi":"Yörükhasanların Haliağa Sokağı vd. Sağlıklaştırma","il":"Manisa","ilce":"Kula","mulkiyet":"","tescil":"","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Konut, Sokak","yeniKullanim":"Kamusal Kullanım","baskan":"Hikmet Dönmez","parti":"CHP","yetkili":"Fahriye Zeynep Pehlivanlar","tel":"5079738301","email":"zeynep.pehlivanlar@hotmail.com","yapiAlan":"","toplamAlan":"18245","parselAlan":"","maliyet":"Sokak Sağlıklaştırma 1.178.415 TL","adres":"Akgün Mahallesi Yörükhasanların Sokağı Kula/Manisa","konum":"https://maps.app.goo.gl/wB5RCm5CnXyRi38K6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1070","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje ve Rölöve","etap":"1. Etap","ofis":"lorien mimarlık","iletisim":"Regaip Adem","belediye":"Kütahya Belediyesi","yapi":"Oktay Aslanapa Evi","il":"Kütahya","ilce":"Kütahya","mulkiyet":"Kütahya Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kamusal Kullanım, Müze","baskan":"Eyüp Kahveci","parti":"CHP","yetkili":"Süreyya Kalaycı","tel":"5306901714","email":"sureyya.kalayci@kutahya.bel.tr","yapiAlan":"160","toplamAlan":"330","parselAlan":"229.86","maliyet":"Rölöve 568.919 + Fikir 180.666 TL","adres":"Mecidiye Mah. Spor Cad. No:64-66 Merkez/Kütahya","konum":"https://maps.app.goo.gl/nCTo1TSjwjP3deG97","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1071","tur":"3R PROJELERİ","altTur":"3R","etap":"1. Etap","ofis":"MNK","iletisim":"","belediye":"Malatya Büyükşehir Belediyesi","yapi":"Arguvan Hıdır Baba (Ağa) Türbesi","il":"Malatya","ilce":"Malatya","mulkiyet":"Malatya Büyükşehir Belediyesi","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Türbe ve Ziyaret Mekanı","yeniKullanim":"Türbe ve Ziyaret Mekanı","baskan":"Sami Er","parti":"AKP","yetkili":"Ayşegül Kuşer","tel":"0545 848 1044","email":"aysegul.kuser@malatya.bel.tr","yapiAlan":"100","toplamAlan":"100","parselAlan":"10000","maliyet":"Rölöve 214.010 + Restitüsyon 95.115 + Restorasyon 149.808 = 458.933 TL","adres":"Arguvan İlçesi Ermişli Mahallesi Malatya","konum":"https://parselsorgu.tkgm.gov.tr","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1073","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"bark","iletisim":"Osman Can Bagatır","belediye":"Menteşe Belediyesi","yapi":"Sokak Sağlıklaştırma (Mustafa Muğlalı Cd. vd.)","il":"Muğla","ilce":"Menteşe","mulkiyet":"","tescil":"","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"Kültür Rotaları Oluşturmak","baskan":"Gonca Köksal","parti":"CHP","yetkili":"Bülent Mavioğlu","tel":"0555 449 5577","email":"bulentmavioglu@mentese.bel.tr","yapiAlan":"","toplamAlan":"","parselAlan":"1089 M Uzunluk","maliyet":"Sokak Sağlıklaştırma 1.707.470 TL","adres":"Mustafa Muğlalı Cd. Menteşe/Muğla","konum":"https://maps.app.goo.gl/j4jb14joLdXjMcgq5","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1074","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"scra","iletisim":"Seden Cinasal","belediye":"Merzifon Belediyesi","yapi":"Taşhan","il":"Amasya","ilce":"Merzifon","mulkiyet":"Vakıflar Genel Müdürlüğü","tescil":"1.Grup","sit":"Kentsel Sit","onayli":"Restorasyon","roloveTarih":"","docs":[],"sonKullanim":"Otel, Dükkan","yeniKullanim":"Kamusal Kullanım","baskan":"Alp Kargı","parti":"CHP","yetkili":"Esra Tanrıverdi","tel":"5342359243","email":"esra.tanriverdi@merzifon.bel.tr","yapiAlan":"1100","toplamAlan":"2394","parselAlan":"2402","maliyet":"İç Mimari Avan 893.832 TL","adres":"Gazimahbup Mahallesi Taşhan Sokak No:1 Merzifon/Amasya","konum":"https://maps.app.goo.gl/uSc7fqB1Z7yhGmHR9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1075","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"novos","iletisim":"Hande Ciğerli","belediye":"Mezitli Belediyesi","yapi":"Eski Mezitli İlkokulu Ve Öğretmen Evi","il":"Mersin","ilce":"Mezitli","mulkiyet":"Mezitli Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kent Müzesi","baskan":"Ahmet Serkan Tuncer","parti":"CHP","yetkili":"Mustafa Barış","tel":"+90 532 591 35 34","email":"strateji@mezitli.bel.tr","yapiAlan":"453","toplamAlan":"467","parselAlan":"6128","maliyet":"İç Mimari Avan 255.668 TL","adres":"Esenbağlar Mah. 71050. Sk. No:15 Mezitli/Mersin","konum":"https://maps.app.goo.gl/ep7Z2H7e2adXaFur6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1081","tur":"KENTSEL TASARIM","altTur":"Kentsel Tasarım","etap":"2. Etap","ofis":"melt","iletisim":"Cemre Önertürk","belediye":"Muş Belediyesi","yapi":"Tarihi Çarşı","il":"Muş","ilce":"Muş","mulkiyet":"Maliye Hazinesi/Şahıs","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Çarşı","yeniKullanim":"","baskan":"Sırrı Söylemez","parti":"DEM","yetkili":"Metin Yoldaş","tel":"5325963006","email":"musbelediye02@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"35000","maliyet":"Kentsel Tasarım 360.186 TL","adres":"Minare Mahallesi Tarihi Çarşı Merkez/Muş","konum":"","hasFoto":false,"hasDrone":false,"not":"Tercih edilen proje"},{"id":"prj_1082","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"buda","iletisim":"Burak Pelenk","belediye":"Mut Belediyesi","yapi":"İç Çarşı Ve Dış Çarşı Sokak Sağlıklaştırma","il":"Mersin","ilce":"Mut","mulkiyet":"","tescil":"","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Ticari Alan","yeniKullanim":"Çarşı","baskan":"Murat Orhan","parti":"İYİP","yetkili":"Erkan Kaya","tel":"5333368294","email":"erkaya33@hotmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"9000","maliyet":"Sokak Sağlıklaştırma 1.367.093 TL","adres":"Kale Mah. İç Çarşı Sokak Mut/Mersin","konum":"https://maps.app.goo.gl/Fjn2gZnniyTzTyqv6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1085","tur":"3R PROJELERİ","altTur":"3R","etap":"1. Etap","ofis":"MNK","iletisim":"","belediye":"Niğde Belediyesi","yapi":"8 Adet Tarihi Çeşme","il":"Niğde","ilce":"Niğde","mulkiyet":"Niğde Belediyesi","tescil":"","sit":"","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Çeşme","yeniKullanim":"Çeşme","baskan":"Emrah Özdemir","parti":"AKP","yetkili":"Ezgi Bor","tel":"0532 574 01 55","email":"ezgibor51@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"","maliyet":"Rölöve 267.750 + Restitüsyon 119.000 + Restorasyon 208.250 = 595.000 TL","adres":"Niğde Merkez çeşitli mahalleler","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1088","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"abdik arch","iletisim":"Oğuzhan Abdik","belediye":"Ortahisar Belediyesi","yapi":"Tescilli Bina","il":"Trabzon","ilce":"Ortahisar","mulkiyet":"Ortahisar Belediyesi","tescil":"1.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Müze","baskan":"Ahmet Kaya","parti":"CHP","yetkili":"Alper Öztürk","tel":"0532 275 80 16","email":"mimaralperozturk@gmail.com","yapiAlan":"297.46","toplamAlan":"147","parselAlan":"399","maliyet":"Fikir 164.241 + Rölöve 516.699 TL","adres":"Sarayatik Cami Sokak No:21 Ortahisar/Trabzon","konum":"https://maps.app.goo.gl/yqpQPxUyctVhsaWz9","hasFoto":false,"hasDrone":false,"not":"Aynı sokakta beraber değerlendirilemsini istiyor"},{"id":"prj_1091","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"openact studio","iletisim":"Zuhal Kol","belediye":"Sandıklı Belediyesi","yapi":"Hüdai Kaplıcaları 3 Hamam","il":"Afyonkarahisar","ilce":"Sandıklı","mulkiyet":"Sandıklı Belediyesi","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Hamam","yeniKullanim":"Müze","baskan":"Adnan Öztaş","parti":"AKP","yetkili":"Tahir Karakoç","tel":"5079465123","email":"etutproje@sandikli.bel","yapiAlan":"589","toplamAlan":"589","parselAlan":"18893.97","maliyet":"Rölöve 942.000 + Fikir 209.000 TL","adres":"Çakır Mah. Hüdai Kaplıcaları 61 Ada 1 Parsel Sandıklı/Afyonkarahisar","konum":"https://maps.app.goo.gl/LhxZjCu6h5RganJz6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1094","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"flat c","iletisim":"Bulut Cebeci","belediye":"Sapanca Belediyesi","yapi":"Rüstempaşa Hamamı","il":"Sakarya","ilce":"Sapanca","mulkiyet":"Sapanca Belediyesi","tescil":"1.Grup","sit":"Yok","onayli":"2R","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Müze - Kütüphane","baskan":"Nihat Arda Şahin","parti":"CHP","yetkili":"İbrahim Sucan","tel":"5335635216","email":"ibrahin.sucan@sapanca.bel.tr","yapiAlan":"183","toplamAlan":"270","parselAlan":"427","maliyet":"Rölöve 218.000 + Restitüsyon 145.000 + Restorasyon 472.000 = 835.000 TL","adres":"Camıcedit Mah. Temren Cd. Paşa Sk. Sapanca/Sakarya","konum":"https://maps.app.goo.gl/qpab8UE5YpHDX4u28","hasFoto":false,"hasDrone":false,"not":"Tercih edilen proje"},{"id":"prj_1096","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"kivi","iletisim":"Ömer Yılmaz","belediye":"Sarıkaya Belediyesi","yapi":"Roma Hamamı Cevresi Cephe Sağlıklaştırma","il":"Yozgat","ilce":"Sarıkaya","mulkiyet":"","tescil":"","sit":"2.Derece Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"Turizm","baskan":"Osman Gözan","parti":"AKP","yetkili":"Osman Gözan","tel":"5326114128","email":"proje.etut@sarikaya.bel.tr","yapiAlan":"888.29","toplamAlan":"2826.77","parselAlan":"888.29","maliyet":"Sokak Sağlıklaştırma Avan 692.857 TL","adres":"Kaplıca Mah. Baran Cad. Sarıkaya/Yozgat","konum":"https://maps.app.goo.gl/5RiogFzXqshHAkio8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1100","tur":"KENTSEL TASARIM","altTur":"Kentsel Tasarım","etap":"2. Etap","ofis":"novos","iletisim":"Hande Ciğerli","belediye":"Seydişehir Belediyesi","yapi":"Kavak Köyü Kentsel Tasarım Projesi","il":"Konya","ilce":"Seydişehir","mulkiyet":"","tescil":"","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Köy","yeniKullanim":"Kamusal Kullanım","baskan":"Hasan Ustaoğlu","parti":"CHP","yetkili":"Busem Erdinç Usta","tel":"5382862026","email":"busemerdinc@hotmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"121000","maliyet":"Kentsel Tasarım 662.139 TL","adres":"Konya İli Seydişehir İlçesi Kavak Köyü","konum":"https://maps.app.goo.gl/PfpGqx7tyDeFFzjC7","hasFoto":false,"hasDrone":false,"not":"Tercih edilen proje"},{"id":"prj_1102","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"lorien mimarlık","iletisim":"Regaip Adem","belediye":"Seyitgazi Belediyesi","yapi":"Seyitgazi Kervansaray","il":"Eskişehir","ilce":"Seyitgazi","mulkiyet":"Vakıflar Genel Müdürlüğü","tescil":"2.Grup","sit":"Arkeolojik Sit","onayli":"2R","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Çok Amaçlı Etkinlik Binası","baskan":"Uğur Tepe","parti":"CHP","yetkili":"Ayça Yılmaz","tel":"05304337833","email":"aayca.yilmaz@outlook.com","yapiAlan":"289","toplamAlan":"1537.03","parselAlan":"1559.81","maliyet":"Restitüsyon 500.493 + Restorasyon 788.275 TL","adres":"Derebenek Mahallesi Türbe Sk 4805 Ada Seyitgazi/Eskişehir","konum":"https://maps.app.goo.gl/7GkVb99nJoBcBohL6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1103","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"koop","iletisim":"Burak Dolu","belediye":"Silvan Belediyesi","yapi":"Aşağı Çarşı Sokak Sağlıklaştırma","il":"Diyarbakır","ilce":"Silvan","mulkiyet":"","tescil":"","sit":"2.Grup","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Çarşı","yeniKullanim":"Kamusal Kullanım","baskan":"Sevim Biçici","parti":"DEM","yetkili":"Mehmet Eken","tel":"5325449913","email":"mehmet_eken@outlook.com","yapiAlan":"","toplamAlan":"","parselAlan":"2874","maliyet":"Sokak Sağlıklaştırma 701.722 TL","adres":"Selahattin Mahallesi Demirciler Cad. Silvan/Diyarbakır","konum":"https://maps.google.com/silvan","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1104","tur":"3R PROJELERİ","altTur":"3R","etap":"1. Etap","ofis":"MNK","iletisim":"","belediye":"Siverek Belediyesi","yapi":"Cudi Paşa Hanı","il":"Şanlıurfa","ilce":"Siverek","mulkiyet":"Siverek Belediyesi","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sosyal Tesis","yeniKullanim":"Kamusal Kullanım","baskan":"Ali Murat Bucak","parti":"AKP","yetkili":"Şükrü Çiftçi","tel":"5527071424","email":"sukru.ciftci@siverek.bel.tr","yapiAlan":"750","toplamAlan":"1196","parselAlan":"5504.50","maliyet":"Rölöve 1.901.000 + Fikir 362.181 TL","adres":"Güney Atatürk Blv. No:42 Siverek/Şanlıurfa","konum":"https://maps.app.goo.gl/LLxJ8n8LFRxANpQC9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1106","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"rasa","iletisim":"Tunahan Koç","belediye":"Sur Belediyesi","yapi":"Sokak Sağlıklaştırma","il":"Diyarbakır","ilce":"Sur","mulkiyet":"","tescil":"","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"Kamusal Kullanım","baskan":"Adnan Örhan","parti":"DEM","yetkili":"Mehmet Gökhan Çelik","tel":"5331642215","email":"m.gokhancelik21@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"1138","maliyet":"Sokak Sağlıklaştırma 1.013.335 TL","adres":"Sur İlçesi Lalabey Mahallesi Ana Sokak Diyarbakır","konum":"https://maps.app.goo.gl/oPW4a472oq1KZYYW7","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1107","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"pug","iletisim":"Pınar Gülpınar","belediye":"Süleymanpaşa Belediyesi","yapi":"Çiftlikönü Mah. Sokak Sağlıklaştırma","il":"Tekirdağ","ilce":"Süleymanpaşa","mulkiyet":"","tescil":"","sit":"Kentsel Sit, Sit Etkileme Geçiş Alanı","onayli":"2R","roloveTarih":"20.06.2017","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Sokak","yeniKullanim":"Kamusal Kullanım, Yeşil Alan","baskan":"Volkan Nallar","parti":"CHP","yetkili":"Elif Sanlav","tel":"5549481363","email":"elifsanlav@hotmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"24500","maliyet":"Sokak Sağlıklaştırma 2.597.062 TL","adres":"Hürriyet Mahallesi Süleymanpaşa/Tekirdağ","konum":"https://maps.app.goo.gl/R2pbqXNHgjd2G4Eg7","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1110","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"MNK","iletisim":"","belediye":"Şehitkamil Belediyesi","yapi":"Sokak Sağlıklaştırma (Kepkep Derekenarı vd.)","il":"Gaziantep","ilce":"Şehitkamil","mulkiyet":"","tescil":"","sit":"Kentsel Sit, Koruma Amaçlı İmar Planı","onayli":"2R","roloveTarih":"21.04.2011","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"İbadethane, Konut, Ticaret","yeniKullanim":"Turizm, Kültür Merkezi, Butik Otel","baskan":"Umut Yılmaz","parti":"AKP","yetkili":"Osman Özgan","tel":"+905058762125","email":"osmanozgan@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"8015.76","maliyet":"Sokak Sağlıklaştırma 1.256.447 TL","adres":"Yaprak Mahallesi Kepkep Sokak Şehitkamil/Gaziantep","konum":"https://maps.app.goo.gl/CnNaQdZayngTKcRz9","hasFoto":false,"hasDrone":false,"not":"2026 yılına uzama olursa tercih edilen"},{"id":"prj_1111","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje ve Rölöve","etap":"1. Etap","ofis":"melt studio","iletisim":"Cemre Önertürk","belediye":"Tarsus Belediyesi","yapi":"Belediye Kültür Evi","il":"Mersin","ilce":"Tarsus","mulkiyet":"Tarsus Belediyesi","tescil":"2.Grup","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kamusal Kullanım","baskan":"Ali Boltaç","parti":"CHP","yetkili":"Ferihan Özfidan","tel":"5554947376","email":"ferihanozfidan@hotmail.com","yapiAlan":"78","toplamAlan":"302","parselAlan":"243","maliyet":"Rölöve 589.000 + Fikir 165.336 TL","adres":"Şehitkerim Mahallesi 3424 Sokak No:15 Tarsus/Mersin","konum":"https://maps.app.goo.gl/yWmERg6C6PDqsAyTA","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1112","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"melt","iletisim":"Cemre Önertürk","belediye":"Tire Belediyesi","yapi":"Uzun Çarşı Sokak Sağlıklaştırma","il":"İzmir","ilce":"Tire","mulkiyet":"","tescil":"","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Çarşı Sokak","yeniKullanim":"Kamusal Kullanım","baskan":"Hayati Okuroğlu","parti":"CHP","yetkili":"Olcay Ekinci","tel":"5376892779","email":"olcayekinci@gmail.com","yapiAlan":"","toplamAlan":"4167","parselAlan":"","maliyet":"Sokak Sağlıklaştırma 1.108.080 TL","adres":"Fevzi Paşa Caddesi Uzun Çarşı Sok. Tire/İzmir","konum":"https://maps.app.goo.gl/9M11FQVoiGV5VXEB8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1114","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"melt studio","iletisim":"Cemre Önertürk","belediye":"Tuşba Belediyesi","yapi":"Van Meher Kapı Kutsal Alanı","il":"Van","ilce":"Tuşba","mulkiyet":"Maliye Hazinesi","tescil":"","sit":"Arkeolojik Sit Doğal Sit","onayli":"Rölöve","roloveTarih":"18.06.2025","docs":["Rölöve","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Açık Hava Kültür Miras Alanı","baskan":"Hanım Akkoş","parti":"DEM","yetkili":"Hanım Akkoş","tel":"5356400232","email":"hanimakkos@tusba.bel.tr","yapiAlan":"","toplamAlan":"","parselAlan":"70.93","maliyet":"Rölöve 20.442 + Fikir 311.655 TL","adres":"Akköprü Mah. Toprakkale Mevkii Tuşba/Van","konum":"https://maps.google.com/meher","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1115","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje ve Rölöve","etap":"1. Etap","ofis":"asma mimarlık","iletisim":"Ali Sinan","belediye":"Uluborlu Belediyesi","yapi":"Tescilli Ev","il":"Isparta","ilce":"Uluborlu","mulkiyet":"Uluborlu Belediyesi","tescil":"2.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kamusal Kullanım","baskan":"Ahmet Oğuz Bakır","parti":"AKP","yetkili":"Mustafa Berat Çerçinli","tel":"5324788895","email":"beratcercinli@gmail.com","yapiAlan":"87","toplamAlan":"185","parselAlan":"135.55","maliyet":"Fikir 101.282 + Rölöve 394.210 TL","adres":"Selçuklu Mahallesi Hamitbey Caddesi No:6 Uluborlu/Isparta","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1116","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"bark mimarlık","iletisim":"Osman Can Bagatır","belediye":"Urla Belediyesi","yapi":"Hersekzade Ahmet Paşa Hamamı","il":"İzmir","ilce":"Urla","mulkiyet":"Urla Belediyesi","tescil":"1.Grup","sit":"Kentsel Sit ve Etkileme Geçiş Alanı","onayli":"2R","roloveTarih":"02.04.2015","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kültür ve Sanat Merkezi","baskan":"Selçuk Balkan","parti":"CHP","yetkili":"Ebru Özata","tel":"5316407676","email":"eebruozata@gmail.com","yapiAlan":"644.62","toplamAlan":"976.08","parselAlan":"806.2","maliyet":"Fikir 315.918 + Rölöve 1.609.974 TL","adres":"Camiatik Mahallesi MKP Cd. No:68 Urla/İzmir","konum":"https://maps.google.com/urla","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1117","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"sard studio","iletisim":"Murat Sökün","belediye":"Uşak Belediyesi","yapi":"199 Ada 11 Numaralı Parsel Yapı","il":"Uşak","ilce":"Uşak","mulkiyet":"Uşak Belediyesi","tescil":"1.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Belediye Hizmetleri","baskan":"Özkan Yalım","parti":"CHP","yetkili":"Raziye Gökce Güleş","tel":"5541678159","email":"raziyegokce@usak.bel.tr","yapiAlan":"150","toplamAlan":"350","parselAlan":"569","maliyet":"Fikir 203.492 + Rölöve 476.470 TL","adres":"Küme Mahallesi Taslak Sokak No.4 Uşak/Merkez","konum":"https://maps.google.com/usak","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1119","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"novos","iletisim":"Hande Ciğerli","belediye":"Yazıhan Belediyesi","yapi":"Yazıhan Sokak Sağlıklaştırma","il":"Malatya","ilce":"Yazıhan","mulkiyet":"","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Sokak","yeniKullanim":"Kamusal Kullanım","baskan":"Abdulvahap Göçer","parti":"CHP","yetkili":"Fatih Mehmet Çetin","tel":"5436969899","email":"cetin0044@gmail.com","yapiAlan":"","toplamAlan":"20135","parselAlan":"","maliyet":"Sokak Sağlıklaştırma 1.773.332 TL","adres":"Demokrasi Caddesi Yazıhan/Malatya","konum":"https://maps.app.goo.gl/4MvayXj9DFhiQMCM8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1120","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"bark mimarlık","iletisim":"Osman Can Bagatır","belediye":"Yeşilhisar Belediyesi","yapi":"Tarihi Selçuklu Hamamı","il":"Kayseri","ilce":"Yeşilhisar","mulkiyet":"Yeşilhisar Belediyesi","tescil":"1.Grup","sit":"Yok","onayli":"2R","roloveTarih":"24.10.2024","docs":["Rölöve","Restitüsyon","Avan Proje","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Müze","baskan":"Halit Taşyapan","parti":"AKP","yetkili":"Ahsen Havva Leylek","tel":"5521518043","email":"ahsen.havva38@gmail.com","yapiAlan":"275","toplamAlan":"275","parselAlan":"296.21","maliyet":"Fikir 162.050 + Rölöve 436.787 TL","adres":"Köşk Mah. İstasyon Cd. No:1A Yeşilhisar/Kayseri","konum":"https://maps.app.goo.gl/dNQcv1cvX3fYfh6o6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1122","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje ve Rölöve","etap":"1. Etap","ofis":"perse","iletisim":"Ali Derya","belediye":"Vezirköprü Belediyesi","yapi":"Vezirköprü Bedesten ve Arasta","il":"Samsun","ilce":"Vezirköprü","mulkiyet":"Vakıflar (Belediyeye tahsisli)","tescil":"1.Grup","sit":"Kentsel Sit","onayli":"","roloveTarih":"","docs":[],"sonKullanim":"Dükkan ve Restoran","yeniKullanim":"Belirlenecek","baskan":"","parti":"","yetkili":"Mehmet Gülburun","tel":"0543 524 37 11","email":"mehmet.gulburun@vezirkopru.bel.tr","yapiAlan":"2573.31","toplamAlan":"2573.31","parselAlan":"6414.16","maliyet":"Rölöve 2.808.591 + İç Mimari Avan 936.196 TL","adres":"Ortacami 1102. Sk. Vezirköprü/Samsun","konum":"https://maps.app.goo.gl/nqYEuCPeGhQweEru5","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1123","tur":"KENTSEL TASARIM","altTur":"Kentsel Tasarım","etap":"2. Etap","ofis":"bbmd","iletisim":"Özgür Bingöl","belediye":"Geyve Belediyesi","yapi":"Tarihi 2. Beyazıd Köprüsü Çevre Düzenleme","il":"Sakarya","ilce":"Geyve","mulkiyet":"Hazine","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":["Kurul Kararı"],"sonKullanim":"Çay bahçesi, cami avlusu","yeniKullanim":"Kamusal Kullanım ve Rekreasyon Alanı","baskan":"","parti":"","yetkili":"Engin Semerci","tel":"0516 168 00 00","email":"semerciengin@gmail.com","yapiAlan":"","toplamAlan":"88300","parselAlan":"","maliyet":"Kentsel Tasarım 615.008 TL","adres":"Geyve İlçesi Alifuatpaşa Mahallesi Sakarya","konum":"https://maps.app.goo.gl/RWjGdByuTVVj1qM47","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1125","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"","ofis":"","iletisim":"","belediye":"Tokat Belediyesi","yapi":"Tokat Kuyumcular Çarşısı Sokak Sağlıklaştırma","il":"Tokat","ilce":"Tokat","mulkiyet":"","tescil":"","sit":"","onayli":"","roloveTarih":"","docs":[],"sonKullanim":"","yeniKullanim":"","baskan":"","parti":"","yetkili":"Gözde Öztaş Arslan","tel":"5545017417","email":"oztasgzde@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"","maliyet":"","adres":"Tokat Kuyumcular Çarşısı","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1126","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"scra","iletisim":"Seden Cinasal","belediye":"Altınordu Belediyesi","yapi":"Altınordu Belediyesi Gümrük Binası","il":"Ordu","ilce":"Altınordu","mulkiyet":"Maliye Hazinesi","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Boş Depo","yeniKullanim":"Sosyal ve Kültürel Merkez","baskan":"","parti":"","yetkili":"Hamdi Salih Kalyoncu","tel":"5343396913","email":"hamdikalyoncu@altinordu.bel.tr","yapiAlan":"490","toplamAlan":"490","parselAlan":"9705.3","maliyet":"","adres":"Altınordu Belediyesi Gümrük Binası","konum":"https://maps.app.goo.gl/dtoCdbRVD66VdgZd9","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1128","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"nun mimarlık","iletisim":"Celalettin Çelik","belediye":"Bergama Belediyesi","yapi":"Tarihi Tabakhane Binası","il":"İzmir","ilce":"Bergama","mulkiyet":"Bergama Belediyesi","tescil":"","sit":"Kentsel Sit Alanı","onayli":"2R","roloveTarih":"","docs":["Rölöve","Restitüsyon","Avan Proje","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Bergama Kent Belleği","baskan":"","parti":"","yetkili":"Seyhan Sarıca Kelle","tel":"5300709380","email":"ozelkalem@bergama.bel.tr","yapiAlan":"661.9","toplamAlan":"848","parselAlan":"662.1","maliyet":"","adres":"Bergama/İzmir","konum":"https://maps.app.goo.gl/PHh4xBvpRidd8cmz6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_1129","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"buda","iletisim":"Burak Pelenk","belediye":"İzmit Belediyesi","yapi":"Tarihi Saatçi Ali Efendi Konağı","il":"Kocaeli","ilce":"İzmit","mulkiyet":"Hazine ve Maliye Bakanlığı","tescil":"2.Grup","sit":"Kentsel ve Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":["Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Folklor Müzesi","baskan":"","parti":"","yetkili":"Ceren Öker Cömert","tel":"5327412305","email":"cerenoker41@gmail.com","yapiAlan":"120","toplamAlan":"304","parselAlan":"249.57","maliyet":"","adres":"İzmit/Kocaeli","konum":"https://maps.app.goo.gl/yyEb9LEGneZV3hE76","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x01","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje ve Rölöve","etap":"1. Etap","ofis":"abdik arch","iletisim":"Oğuzhan Abdik","belediye":"Ödemiş Belediyesi","yapi":"Serter Evi","il":"İzmir","ilce":"Ödemiş","mulkiyet":"Ödemiş Belediyesi","tescil":"2.Grup","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":["Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Masal Evi","baskan":"","parti":"","yetkili":"Turgay Yavuz","tel":"5556059058","email":"turgayyavuz@odemis.bel.tr","yapiAlan":"131.01","toplamAlan":"475","parselAlan":"346.5","maliyet":"","adres":"Meşrutiyet Mahallesi Hayat Sokak No:18 Ödemiş/İzmir","konum":"https://maps.app.goo.gl/sRbBk57bvYkZBs8g8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x02","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"lorien mimarlık","iletisim":"Regaip Adem","belediye":"Çay Belediyesi","yapi":"Taşhan","il":"Afyonkarahisar","ilce":"Çay","mulkiyet":"Vakıflar Genel Müdürlüğü","tescil":"1.Grup","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Kamusal Kullanım, Sergi, Kütüphane","baskan":"","parti":"","yetkili":"Yaşar Kemal Kantartopu","tel":"5462202955","email":"baskan@cay.bel.tr","yapiAlan":"731.881","toplamAlan":"731.881","parselAlan":"1791.25","maliyet":"","adres":"Aşağı Mahalle İnönü Caddesi Çay/Afyonkarahisar","konum":"https://maps.app.goo.gl/nvTZaNph5JzEEfwr8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x03","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"so mimarlık","iletisim":"Sevince Bayrak","belediye":"Selçuk Belediyesi","yapi":"Çamlık Atatürk Evi","il":"İzmir","ilce":"Selçuk","mulkiyet":"Maliye Hazinesi","tescil":"1.Grup","sit":"Yok","onayli":"2R","roloveTarih":"26.08.2021","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Müze","baskan":"","parti":"","yetkili":"Harun Abuş","tel":"5422093512","email":"habus@selcuk.bel.tr","yapiAlan":"251","toplamAlan":"507","parselAlan":"723.76","maliyet":"","adres":"Çamlık Mahallesi Cumhuriyet Caddesi No:3 Selçuk/İzmir","konum":"https://maps.app.goo.gl/bQ9sUpczTHdQdizt5","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x04","tur":"AVAN PROJE","altTur":"Avan Proje ve Rölöve","etap":"1. Etap","ofis":"frea","iletisim":"Fatih Yavuz","belediye":"Ankara Büyükşehir Belediyesi","yapi":"Atatürk Orman Çiftliği Gazipark Hangarlar","il":"Ankara","ilce":"Ankara","mulkiyet":"Ankara Büyükşehir Belediyesi","tescil":"","sit":"Tarihi Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Boş veya Depo","yeniKullanim":"Kütüphane, Sergi, Sanat Atölyesi","baskan":"","parti":"","yetkili":"Sinem Çakmak","tel":"5434801643","email":"sinem.battaloglu@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"","maliyet":"","adres":"Etimesgut İlçesi Bahçekapı Mahallesi 64229 Ada Ankara","konum":"https://maps.app.goo.gl/LEM2qsrWjAA41c2y6","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x05","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"kivi","iletisim":"Ömer Yılmaz","belediye":"Çivril Belediyesi","yapi":"Tarihi DDY Binaları Çevre Düzenleme","il":"Denizli","ilce":"Çivril","mulkiyet":"","tescil":"","sit":"","onayli":"","roloveTarih":"","docs":[],"sonKullanim":"","yeniKullanim":"","baskan":"","parti":"","yetkili":"Mustafa Cem Kılınç","tel":"0505 787 04 36","email":"info@civril.bel.tr","yapiAlan":"","toplamAlan":"","parselAlan":"","maliyet":"","adres":"Çivril/Denizli","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x06","tur":"KENTSEL TASARIM","altTur":"Kentsel Tasarım","etap":"2. Etap","ofis":"bark mimarlık","iletisim":"Osman Can Bagatır","belediye":"Yeşilhisar Belediyesi","yapi":"Yeşilhisar Atatürk Cad. Kentsel Tasarım","il":"Kayseri","ilce":"Yeşilhisar","mulkiyet":"Şahıs ve Kamu","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Meydan","yeniKullanim":"Kentsel Tasarım","baskan":"","parti":"","yetkili":"Ahsen Havva Leylek","tel":"5521518043","email":"ahsen.havva38@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"9800","maliyet":"","adres":"Köşk Mahallesi Atatürk Cad. Yeşilhisar/Kayseri","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x07","tur":"3R PROJELERİ + AVAN PROJE","altTur":"3R ve İç Mimari Avan","etap":"1. Etap","ofis":"koop","iletisim":"Burak Dolu","belediye":"Sivas Belediyesi","yapi":"Abdi Ağa Konağı Kültür Evi","il":"Sivas","ilce":"Merkez","mulkiyet":"Sivas Belediyesi","tescil":"","sit":"Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":["Kurul Kararı"],"sonKullanim":"Kültürel Konak","yeniKullanim":"Kamusal Kültür Evi","baskan":"","parti":"","yetkili":"Muhammet Kuşçu","tel":"5374779582","email":"planprojesivbel@gmail.com","yapiAlan":"","toplamAlan":"700","parselAlan":"","maliyet":"","adres":"313 Ada 2 Parsel Kaleardı Mahallesi Sivas/Merkez","konum":"https://maps.app.goo.gl/okcGZjwswHhWzecZ8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x08","tur":"AVAN PROJE","altTur":"İç Mimari Avan Proje","etap":"1. Etap","ofis":"bark mimarlık","iletisim":"Osman Can Bagatır","belediye":"Didim Belediyesi","yapi":"Akköy Kütüphanesi","il":"Aydın","ilce":"Didim","mulkiyet":"Didim Belediyesi","tescil":"1.Grup","sit":"Kentsel Sit","onayli":"","roloveTarih":"23.10.2002","docs":["Rölöve","Restitüsyon","Kurul Kararı"],"sonKullanim":"Kütüphane","yeniKullanim":"Kütüphane ve Karşılama Alanı","baskan":"","parti":"","yetkili":"Halim Yüksel","tel":"5557518331","email":"yukselhalim4@gmail.com","yapiAlan":"","toplamAlan":"297.91","parselAlan":"","maliyet":"","adres":"Akköy Şükran Güngör Sk. No:19 Didim/Aydın","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x09","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"MNK","iletisim":"","belediye":"Edirne Belediyesi","yapi":"Maarif Caddesi Sokak Sağlıklaştırma","il":"Edirne","ilce":"Edirne","mulkiyet":"Çoklu Mülkiyet (Kamu, Özel)","tescil":"","sit":"Kentsel Sit, Arkeolojik Sit","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"İşlek Ticari Aks","yeniKullanim":"Kentsel Tasarım","baskan":"","parti":"","yetkili":"Anıl Biçer","tel":"5068571518","email":"bicer.anil@hotmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"","maliyet":"","adres":"Mithat Paşa Mahallesi Maarif Caddesi Edirne","konum":"https://maps.app.goo.gl/mjAa2Vs5xUrF6KpS7","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x10","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"1. Etap","ofis":"pug","iletisim":"Pınar Gülpınar","belediye":"Ayvalık Belediyesi","yapi":"Ayvalık Yel Değirmenleri","il":"Balıkesir","ilce":"Ayvalık","mulkiyet":"","tescil":"1.Grup","sit":"Nitelikli Doğal Koruma Alanı","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kullanılmamaktadır","yeniKullanim":"Ziyaretçi Merkezi","baskan":"","parti":"","yetkili":"İbrahim Geçbakan","tel":"0532 661 24 67","email":"ibrahimgecbakan@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"","maliyet":"","adres":"Sakarya Mahallesi 2037 Ada 95 Parsel Ayvalık/Balıkesir","konum":"https://maps.app.goo.gl/jz4CKkADg3eKqPTa8","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x11","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"2. Etap","ofis":"MNK","iletisim":"","belediye":"Söke Belediyesi","yapi":"Kemalpaşa Mah. Gündoğdu Cad. Sokak Sağlıklaştırma","il":"Aydın","ilce":"Söke","mulkiyet":"Kamu, Özel","tescil":"","sit":"Kentsel Sit","onayli":"Yok","roloveTarih":"","docs":["Kurul Kararı"],"sonKullanim":"Cadde, yol","yeniKullanim":"Kentsel Tasarım","baskan":"","parti":"","yetkili":"Müge Bayrak","tel":"0 533 277 55 38","email":"mugebayrak7703@gmail.com","yapiAlan":"","toplamAlan":"","parselAlan":"","maliyet":"","adres":"Kemalpaşa Mahallesi Gündoğdu Caddesi Söke/Aydın","konum":"https://maps.app.goo.gl/mPsjGu3AG3U8y4C97","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x12","tur":"KENTSEL TASARIM","altTur":"Kentsel Tasarım","etap":"2. Etap","ofis":"MNK","iletisim":"","belediye":"Akçadağ Belediyesi","yapi":"Arga Cami ve Zeytindalı Çarşısı Çevre Düzenleme","il":"Malatya","ilce":"Akçadağ","mulkiyet":"","tescil":"2.Grup","sit":"Tarihi Sit","onayli":"","roloveTarih":"13.02.2025","docs":["Rölöve","Avan Proje","Kurul Kararı"],"sonKullanim":"Cami, Ticaret ve ulaşım arteri","yeniKullanim":"Kamusal Kullanım ve Yeşil Alan","baskan":"","parti":"","yetkili":"Hilal Önal","tel":"5464526243","email":"hilalonal3444@gmail.com","yapiAlan":"25000","toplamAlan":"","parselAlan":"","maliyet":"","adres":"Kültür Mahallesi Akçadağ/Malatya","konum":"","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x13","tur":"CEPHE REHABİLİTASYON","altTur":"Cephe Rehabilitasyon Ön Proje ve Rölöve","etap":"","ofis":"","iletisim":"","belediye":"Adilcevaz Belediyesi","yapi":"Recep Tayyip Erdoğan Bulvarı Sokak Sağlıklaştırma","il":"Bitlis","ilce":"Adilcevaz","mulkiyet":"","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"","yeniKullanim":"","baskan":"","parti":"","yetkili":"Gökçe Kaçan Toğrak","tel":"5511090265","email":"adilcevazimar@gmail.com","yapiAlan":"16000","toplamAlan":"","parselAlan":"","maliyet":"","adres":"Adilcevaz/Bitlis","konum":"https://parselsorgu.tkgm.gov.tr/adilcevaz","hasFoto":false,"hasDrone":false,"not":""},{"id":"prj_x14","tur":"AVAN PROJE","altTur":"Avan Proje","etap":"","ofis":"","iletisim":"","belediye":"Buldan Belediyesi","yapi":"Alanyazı Meydanı Kentsel Tasarım (Meydan Düzenleme)","il":"Denizli","ilce":"Buldan","mulkiyet":"Kamusal Alan - Meydan","tescil":"","sit":"Yok","onayli":"Yok","roloveTarih":"","docs":[],"sonKullanim":"Kentsel Tasarım Meydan","yeniKullanim":"Denizli_Buldan","baskan":"","parti":"","yetkili":"554 465 82 28","tel":"","email":"","yapiAlan":"","toplamAlan":"","parselAlan":"3838","maliyet":"","adres":"Alanyazı Meydanı 81 Ada 1 Parsel Buldan/Denizli","konum":"https://maps.app.goo.gl/38dudcQeqkGHs1qHA","hasFoto":false,"hasDrone":false,"not":""}];
+const TURS = ['AVAN PROJE','CEPHE REHABİLİTASYON','3R PROJELERİ','KENTSEL TASARIM','3R PROJELERİ + AVAN PROJE'];
+const PARTIES = ['CHP','AKP','MHP','DEM','YRP','İYİP'];
+
+// Derived facets
+const allCities = [...new Set(DATA.map(d=>d.il).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+const allOffices = [...new Set(DATA.map(d=>d.ofis).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+const sitDurumlari = [...new Set(DATA.map(d=>d.sit).filter(s => s && s !== 'Yok'))].sort();
+
+const state = {
+  q:'', tur:[], il:[], parti:[], ofis:[], sit:[], etap:[],
+  sort:'default'
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
+
+// Build quick-filter chips for project types
+function renderChips(){
+  const c = $('#quickChips');
+  c.innerHTML = '';
+  TURS.forEach(t=>{
+    const count = DATA.filter(d=>d.tur===t).length;
+    if(!count) return;
+    const b = document.createElement('button');
+    b.className='chip';
+    b.textContent = `${t} · ${count}`;
+    b.dataset.tur = t;
+    if(state.tur.includes(t)) b.dataset.active='1';
+    b.onclick=()=>{
+      if(state.tur.includes(t)) state.tur = state.tur.filter(x=>x!==t);
+      else state.tur = [...state.tur, t];
+      apply(); renderChips();
+    };
+    c.appendChild(b);
+  });
+  if(state.tur.length || state.il.length || state.parti.length || state.ofis.length || state.sit.length || state.etap.length){
+    const cl = document.createElement('button');
+    cl.className='chip clear';
+    cl.textContent='× Temizle';
+    cl.onclick=()=>{ clearAll(); };
+    c.appendChild(cl);
+  }
+}
+
+function activeFilterCount(){
+  return state.tur.length + state.il.length + state.parti.length + state.ofis.length + state.sit.length + state.etap.length;
+}
+
+function filtered(){
+  const q = state.q.trim().toLocaleLowerCase('tr');
+  let out = DATA.filter(d=>{
+    if(state.tur.length && !state.tur.includes(d.tur)) return false;
+    if(state.il.length && !state.il.includes(d.il)) return false;
+    if(state.parti.length && !state.parti.includes(d.parti)) return false;
+    if(state.ofis.length && !state.ofis.includes(d.ofis)) return false;
+    if(state.sit.length && !state.sit.includes(d.sit)) return false;
+    if(state.etap.length && !state.etap.includes(d.etap)) return false;
+    if(q){
+      const hay = [d.yapi,d.belediye,d.il,d.ilce,d.ofis,d.baskan,d.yetkili,d.yeniKullanim,d.sonKullanim,d.adres].join(' ').toLocaleLowerCase('tr');
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  // sort
+  const parseCost = s => { const m = String(s||'').match(/([\d.]+)/g); if(!m) return 0; return Math.max(...m.map(x=>parseFloat(x.replace(/\./g,'')))); };
+  if(state.sort==='name') out.sort((a,b)=>a.yapi.localeCompare(b.yapi,'tr'));
+  else if(state.sort==='city') out.sort((a,b)=>(a.il||'').localeCompare(b.il||'','tr'));
+  else if(state.sort==='cost-d') out.sort((a,b)=>parseCost(b.maliyet)-parseCost(a.maliyet));
+  else if(state.sort==='cost-a') out.sort((a,b)=>parseCost(a.maliyet)-parseCost(b.maliyet));
+  return out;
+}
+
+function cardHTML(d){
+  const flag = /tercih/i.test(d.not||'') ? `<div class="tercih-flag">★ Tercih</div>` : '';
+  const partiPill = d.parti ? `<span class="pill parti-pill" data-p="${esc(d.parti)}">${esc(d.parti)}</span>` : '';
+  return `
+    <article class="card" data-id="${esc(d.id)}">
+      ${flag}
+      <div class="card-head">
+        <span class="tur-tag" data-tur="${esc(d.tur)}">${esc(d.tur)}</span>
+        <span class="id-tag">${esc(d.id)}</span>
+      </div>
+      <h3 class="card-title">${esc(d.yapi||'(isimsiz)')}</h3>
+      <div class="card-loc">
+        <span>${esc(d.ilce||'')}</span><span class="dot-sep">·</span><span>${esc(d.il||'')}</span>
+      </div>
+      <div class="meta-row">
+        ${d.ofis ? `<span class="pill">${esc(d.ofis)}</span>` : ''}
+        ${partiPill}
+        ${d.docs.length ? `<span class="pill">${d.docs.length} belge</span>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function render(){
+  const list = filtered();
+  $('#grid').innerHTML = list.map(cardHTML).join('');
+  $('#count').textContent = `${list.length} / ${DATA.length}`;
+  $('#resultsText').textContent = `${list.length} proje gösteriliyor`;
+  $('#empty').style.display = list.length ? 'none':'block';
+  $('#filterDot').textContent = activeFilterCount();
+  $('#btnFilter').dataset.count = activeFilterCount();
+  $('#btnFilter').dataset.active = activeFilterCount()>0 ? '1':'0';
+}
+
+function apply(){ render(); renderChips(); }
+
+function buildFilterPanel(){
+  const body = $('#filterBody');
+  const sections = [
+    { key:'tur', title:'Proje Türü', opts: TURS.filter(t=>DATA.some(d=>d.tur===t)) },
+    { key:'etap', title:'Etap', opts: [...new Set(DATA.map(d=>d.etap).filter(Boolean))].sort() },
+    { key:'parti', title:'Belediye Partisi', opts: PARTIES.filter(p=>DATA.some(d=>d.parti===p)) },
+    { key:'sit', title:'Sit Durumu', opts: sitDurumlari },
+    { key:'il', title:'İl', opts: allCities },
+    { key:'ofis', title:'Mimarlık Ofisi', opts: allOffices },
+  ];
+  body.innerHTML = sections.map(s=>`
+    <div class="filter-group">
+      <h3>${esc(s.title)}</h3>
+      <div class="opts" data-key="${esc(s.key)}">
+        ${s.opts.map(o => `<button class="opt" data-val="${esc(o)}">${esc(o)}</button>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  body.querySelectorAll('.opt').forEach(btn=>{
+    const key = btn.parentElement.dataset.key;
+    const val = btn.dataset.val;
+    if(state[key].includes(val)) btn.dataset.on='1';
+    btn.onclick = ()=>{
+      if(state[key].includes(val)){ state[key]=state[key].filter(x=>x!==val); btn.dataset.on='0' }
+      else { state[key]=[...state[key],val]; btn.dataset.on='1' }
+    };
+  });
+}
+
+function openSheet(which){
+  $('#bg').classList.add('show');
+  document.body.classList.add('locked');
+  if(which==='filter'){ buildFilterPanel(); $('#filterSheet').classList.add('show'); }
+  else $('#detailSheet').classList.add('show');
+}
+function closeSheets(){
+  $('#bg').classList.remove('show');
+  $('#filterSheet').classList.remove('show');
+  $('#detailSheet').classList.remove('show');
+  document.body.classList.remove('locked');
+}
+
+function clearAll(){
+  state.tur=[]; state.il=[]; state.parti=[]; state.ofis=[]; state.sit=[]; state.etap=[];
+  state.q=''; $('#q').value='';
+  apply();
+}
+
+// Detail
+const docList = ['Rölöve','Restitüsyon','Avan Proje','Kurul Kararı'];
+
+function detailHTML(d){
+  const tercih = /tercih/i.test(d.not||'');
+  const docs = docList.map(t => {
+    const has = d.docs.includes(t);
+    return `<span class="doc-badge${has?'':' absent'}">${has?'✓':'○'} ${esc(t)}</span>`;
+  }).join('');
+  const isim = (d.tel||'').trim();
+  const phoneClean = isim.replace(/[^0-9+]/g,'');
+  return `
+    <div class="detail-hero">
+      <div class="detail-tags">
+        <span class="tur-tag" data-tur="${esc(d.tur)}">${esc(d.tur)}</span>
+        ${d.etap?`<span class="pill" style="font-size:11px">${esc(d.etap)}</span>`:''}
+        ${tercih?`<span class="pill" style="background:var(--accent);color:#fff">★ Tercih edilen</span>`:''}
+      </div>
+      <h1 class="detail-title">${esc(d.yapi||'(isimsiz)')}</h1>
+      <div class="detail-sub">${esc(d.ilce)}, ${esc(d.il)} · <span class="mono" style="font-size:12px;color:var(--muted)">${esc(d.id)}</span></div>
+      ${d.not && !tercih ? `<div class="note-block" style="margin-top:12px">${esc(d.not)}</div>`:''}
+      <div class="action-row" style="margin-top:14px">
+        ${d.konum?`<a class="action-btn primary" href="${esc(d.konum)}" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Haritada</a>`:''}
+        ${phoneClean.length>=10?`<a class="action-btn" href="tel:${esc(phoneClean)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72a2 2 0 0 1 1.72 2z"/></svg>Ara</a>`:''}
+        ${d.email?`<a class="action-btn" href="mailto:${esc(d.email)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>E-posta</a>`:''}
+      </div>
+    </div>
+
+    <section class="detail-section">
+      <h4>Yapı Bilgileri</h4>
+      <dl class="kv">
+        <dt>Belediye</dt><dd>${esc(d.belediye)||'—'}</dd>
+        <dt>Mülkiyet</dt><dd>${esc(d.mulkiyet)||'—'}</dd>
+        <dt>Tescil Grubu</dt><dd>${esc(d.tescil)||'—'}</dd>
+        <dt>Sit Durumu</dt><dd>${esc(d.sit)||'—'}</dd>
+        <dt>Son Kullanım</dt><dd>${esc(d.sonKullanim)||'—'}</dd>
+        <dt>Proje Sonrası</dt><dd>${esc(d.yeniKullanim)||'—'}</dd>
+      </dl>
+    </section>
+
+    <section class="detail-section">
+      <h4>Belge Durumu</h4>
+      <div class="doc-badges">${docs}</div>
+      ${d.onayli && d.onayli!=='Yok' ? `<dl class="kv" style="margin-top:14px"><dt>Onaylı Proje</dt><dd>${esc(d.onayli)}</dd>${d.roloveTarih?`<dt>Rölöve Tarihi</dt><dd>${esc(d.roloveTarih)}</dd>`:''}</dl>`:''}
+    </section>
+
+    <section class="detail-section">
+      <h4>Tasarım & Yönetim</h4>
+      <dl class="kv">
+        <dt>Proje Alt Türü</dt><dd>${esc(d.altTur)||'—'}</dd>
+        <dt>Etap</dt><dd>${esc(d.etap)||'—'}</dd>
+        <dt>Mimarlık Ofisi</dt><dd>${esc(d.ofis)||'—'}</dd>
+        ${d.iletisim?`<dt>İletişim (Ofis)</dt><dd>${esc(d.iletisim)}</dd>`:''}
+        <dt>Belediye Başkanı</dt><dd>${esc(d.baskan)||'—'} ${d.parti?`<span class="pill parti-pill" data-p="${esc(d.parti)}" style="margin-left:6px">${esc(d.parti)}</span>`:''}</dd>
+        <dt>Yetkili Kişi</dt><dd>${esc(d.yetkili)||'—'}</dd>
+        ${d.tel?`<dt>Telefon</dt><dd>${esc(d.tel)}</dd>`:''}
+        ${d.email?`<dt>E-posta</dt><dd>${esc(d.email)}</dd>`:''}
+      </dl>
+    </section>
+
+    <section class="detail-section">
+      <h4>Alan & Maliyet</h4>
+      <dl class="kv">
+        ${d.yapiAlan?`<dt>Yapı Oturumu</dt><dd>${esc(d.yapiAlan)} m²</dd>`:''}
+        ${d.toplamAlan?`<dt>Toplam İnşaat</dt><dd>${esc(d.toplamAlan)} m²</dd>`:''}
+        ${d.parselAlan?`<dt>Parsel Alanı</dt><dd>${esc(d.parselAlan)} m²</dd>`:''}
+        ${d.maliyet?`<dt>Tahmini Maliyet</dt><dd>${esc(d.maliyet)}</dd>`:''}
+      </dl>
+    </section>
+
+    <section class="detail-section">
+      <h4>Konum</h4>
+      <dl class="kv">
+        <dt>Adres</dt><dd>${esc(d.adres)||'—'}</dd>
+      </dl>
+      ${d.konum?`<a class="action-btn primary" href="${esc(d.konum)}" target="_blank" rel="noopener" style="margin-top:12px;display:inline-flex">Haritada Aç →</a>`:''}
+    </section>
+  `;
+}
+
+function openDetail(id){
+  const d = DATA.find(x=>x.id===id);
+  if(!d) return;
+  $('#detailBody').innerHTML = detailHTML(d);
+  $('#detailBody').scrollTop = 0;
+  openSheet('detail');
+}
+
+// Events
+$('#q').addEventListener('input', e=>{ state.q = e.target.value; apply(); });
+$('#sortSel').addEventListener('change', e=>{ state.sort = e.target.value; render(); });
+$('#btnFilter').addEventListener('click', ()=>openSheet('filter'));
+$('#closeFilter').addEventListener('click', closeSheets);
+$('#closeDetail').addEventListener('click', closeSheets);
+$('#bg').addEventListener('click', closeSheets);
+$('#clearFilters').addEventListener('click', ()=>{
+  state.tur=[]; state.il=[]; state.parti=[]; state.ofis=[]; state.sit=[]; state.etap=[];
+  buildFilterPanel(); apply();
+});
+$('#applyFilters').addEventListener('click', ()=>{ closeSheets(); apply(); });
+$('#resetAll').addEventListener('click', ()=>{ clearAll(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheets(); });
+
+document.addEventListener('click', e=>{
+  const card = e.target.closest('.card');
+  if(card) openDetail(card.dataset.id);
+});
+
+// Initial render
+renderChips();
+render();
+</script>
+</body>
+</html>
